@@ -4,12 +4,12 @@ Nuit de l'Info 2026 · national subject: *le musée des réussites de l'Humanit�
 
 **Live: https://epi.wisecode.tn** · code under the [MIT licence](LICENSE).
 
-| Challenge | Where to look | Link |
+| Subject | Documentation | Live |
 |---|---|---|
-| National subject — museum 2006 → 2046 | the whole 3D avenue, three eras, time doors | https://epi.wisecode.tn |
-| **CGI** — All in sur l'expérience utilisateur | Chrono Casino: time-rocket game, provably fair RNG, real odds (RTP 97 %), AI croupier, tokens earned in the museum unlock exhibits | https://epi.wisecode.tn/2026/chrono-casino |
-| **Decathlon** — Description Produit Caméléon | Sport Lab: one product page that changes shape (socks vs gravel bike), smart size guide, reading modes, AI advisor | https://epi.wisecode.tn/2026/sport-lab |
-| Litha — Coffee Loading | our npm package [`litha-loader`](https://www.npmjs.com/package/litha-loader), used while the museum loads | [repo](https://github.com/menyargouhiz/coffee-loader) |
+| National subject — museum 2006 → 2046 | [docs/sujet-national.md](docs/sujet-national.md) | https://epi.wisecode.tn |
+| **CGI** — All in sur l'expérience utilisateur | [docs/defi-cgi.md](docs/defi-cgi.md) | https://epi.wisecode.tn/2026/chrono-casino |
+| **Decathlon** — Description Produit Caméléon | [docs/defi-decathlon.md](docs/defi-decathlon.md) | https://epi.wisecode.tn/2026/sport-lab |
+| **Litha** — Coffee Loading | [docs/defi-litha.md](docs/defi-litha.md) | npm [`litha-loader`](https://www.npmjs.com/package/litha-loader) |
 
 Run it: `npm install && npm run build && npm start` (Node 22), then open http://localhost:3046. Details below.
 
