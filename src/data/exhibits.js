@@ -1,6 +1,10 @@
-// Exhibits. Real achievements 2006–2026 are facts; `future: true` items are "memories of the future" (fiction, 2026–2046).
+// Exhibits. Real achievements (up to 2026) are facts; `future: true` items are "memories of the future" (fiction, 2026–2046).
 // tags: space, health, climate, tech, science
 export const EXHIBITS = [
+  { id: "wikipedia", year: 2001, tags: ["tech"], fr: "Wikipédia : une encyclopédie libre, écrite par tout le monde.", en: "Wikipedia: a free encyclopedia written by everyone." },
+  { id: "genome", year: 2003, tags: ["health", "science"], fr: "Le génome humain est entièrement séquencé.", en: "The human genome is fully sequenced." },
+  { id: "rovers", year: 2004, tags: ["space"], fr: "Les robots Spirit et Opportunity explorent Mars.", en: "The Spirit and Opportunity rovers explore Mars." },
+  { id: "kyoto", year: 2005, tags: ["climate"], fr: "Le protocole de Kyoto sur le climat entre en vigueur.", en: "The Kyoto climate protocol comes into force." },
   { id: "phone", year: 2007, tags: ["tech"], fr: "Le smartphone tactile grand public met Internet dans toutes les poches.", en: "The mass-market touchscreen smartphone puts the Internet in every pocket." },
   { id: "crispr", year: 2012, tags: ["health", "science"], fr: "CRISPR-Cas9 : un outil précis pour éditer le génome (Nobel de chimie 2020).", en: "CRISPR-Cas9: a precise genome-editing tool (2020 Nobel Prize in Chemistry)." },
   { id: "higgs", year: 2012, tags: ["science"], fr: "Le CERN confirme l'existence du boson de Higgs.", en: "CERN confirms the existence of the Higgs boson." },

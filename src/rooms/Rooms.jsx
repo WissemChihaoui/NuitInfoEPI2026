@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { PLACES, byId } from "../data/places";
 import { EXHIBITS, TOURS, tourSteps } from "../data/exhibits";
-import { PlaceLink, useMuseum } from "../state";
+import { PlaceLink, useMuseum } from "../state/MuseumProvider";
 import Breakout from "./Breakout";
-import { useMemory } from "../memory";
+import LithaLoader from "../ui/LithaLoader";
+
+// The Chrono Casino (CGI) and the Sport Lab (Decathlon) are their own bundles, loaded when the room opens.
+const ChronoCasino = lazy(() => import("./casino/ChronoCasino"));
+const SportLab = lazy(() => import("./sportlab/SportLab"));
+import { isModifiedClick } from "../state/router";
+import { useMemory } from "../state/memory";
+import { earnTokens } from "../state/wallet";
 
 const GLYPHS = "▓▒░█▚▞◢◣◤◥⌁⌇";
 const scramble = (text) => text.replace(/\S/g, () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]);
@@ -26,8 +33,8 @@ function Timeline({ items, lockable = false }) {
               <p className="text-gray-400">
                 <span aria-hidden="true" className="font-mono text-pink-300/40">{scramble(e[lang]).slice(0, 48)}</span>
                 <span className="block text-sm">
-                  🔒 {lang === "fr" ? "Mémoire corrompue — libérez-la à " : "Corrupted memory — free it at "}
-                  <ArcadeLink />
+                  🔒 {lang === "fr" ? "Mémoire corrompue — à libérer : " : "Corrupted memory — free it: "}
+                  <RoomLink id="arcade" /> · <RoomLink id="casino" />
                 </span>
               </p>
             ) : (
@@ -42,12 +49,13 @@ function Timeline({ items, lockable = false }) {
   );
 }
 
-function ArcadeLink() {
-  const { places, lang } = useMuseum();
-  const arcade = places.find((p) => p.id === "arcade");
+/** Inline link to another room, using its title. */
+function RoomLink({ id }) {
+  const { lang } = useMuseum();
+  const place = byId[id];
   return (
-    <PlaceLink place={arcade} className="underline text-lime-neon">
-      {lang === "fr" ? "l'Arcade du Pare-feu" : "the Firewall Arcade"}
+    <PlaceLink place={place} className="underline" style={{ color: place.color }}>
+      {place.title[lang]}
     </PlaceLink>
   );
 }
@@ -60,6 +68,11 @@ function GuidedTours() {
   const nextRef = useRef(null);
 
   useEffect(() => nextRef.current?.focus(), [tour]);
+
+  // Reaching the last stop of a tour earns tokens (once per tour, checked by the server).
+  useEffect(() => {
+    if (tour && step === tourSteps(tour.id).length - 1) earnTokens("tour", tour.id, tour[lang]);
+  }, [tour, step, lang]);
 
   // ← → step through the tour (when no text field is focused).
   useEffect(() => {
@@ -139,33 +152,31 @@ function GuidedTours() {
   );
 }
 
-function ChallengeRoom({ place }) {
-  const { t } = useMuseum();
-  const casinoUrl = import.meta.env.VITE_CASINO_URL || "http://localhost:3000";
-  return (
-    <div className="space-y-3">
-      <p className="text-gray-300">{t.soon}</p>
-      {place.challenge && (
-        <p className="text-sm">
-          {t.challenge} : <strong>{place.challenge.name}</strong>
-        </p>
-      )}
-      {place.id === "casino" && (
-        <a href={casinoUrl} className="inline-block font-display tracking-widest rounded-md px-4 py-2 text-night font-bold" style={{ background: place.color, boxShadow: `0 0 14px ${place.color}` }}>
-          ▶ CRASH LAB
-        </a>
-      )}
-    </div>
-  );
-}
-
 function RoomContent({ place }) {
-  if (place.id === "tower") return <Timeline items={EXHIBITS.filter((e) => !e.future)} />;
+  const { era, lang, t } = useMuseum();
+  if (place.id === "tower") return <Timeline items={EXHIBITS.filter((e) => !e.future && e.year <= era)} />;
   if (place.id === "archives") return <Timeline items={EXHIBITS.filter((e) => e.future)} lockable />;
   if (place.id === "arcade") return <Breakout />;
   if (place.id === "theatre") return <GuidedTours />;
-  return <ChallengeRoom place={place} />;
+  if (place.id === "casino" || place.id === "sport") {
+    const Room = place.id === "casino" ? ChronoCasino : SportLab;
+    return (
+      <Suspense
+        fallback={
+          <p className="animate-flicker font-display tracking-widest" style={{ color: place.color }}>
+            …
+            <LithaLoader title={t.brewingRoom(place.title[lang])} drink={place.id === "sport" ? "cappuccino" : "long"} />
+          </p>
+        }
+      >
+        <Room />
+      </Suspense>
+    );
+  }
+  return null;
 }
+
+const WIDE_ROOMS = new Set(["casino", "sport"]); // rooms that need the full width
 
 /** Links to the other places, so visitors can go room to room. */
 function OtherRooms({ current }) {
@@ -195,7 +206,7 @@ function OtherRooms({ current }) {
 }
 
 export function RoomOverlay() {
-  const { t, lang, room, leave, navigate } = useMuseum();
+  const { t, lang, era, room, leave } = useMuseum();
   const dialogRef = useRef(null);
   const headingRef = useRef(null);
 
@@ -231,13 +242,13 @@ export function RoomOverlay() {
   const p = byId[room];
   return (
     <div ref={dialogRef} className="fixed inset-0 z-50 bg-night/85 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="room-title">
-      <div className="mx-auto max-w-3xl p-5 md:p-10 font-body text-white">
+      <div className={`mx-auto ${WIDE_ROOMS.has(p.id) ? "max-w-6xl" : "max-w-3xl"} p-5 md:p-10 font-body text-white`}>
         <a
-          href="/"
+          href={`/${era}`}
           onClick={(e) => {
-            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            if (isModifiedClick(e)) return;
             e.preventDefault();
-            navigate("/");
+            leave();
           }}
           className="neon-btn mb-6 inline-block"
           data-demolish

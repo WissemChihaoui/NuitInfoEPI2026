@@ -13,6 +13,10 @@
   outline: 3px solid #00f0ff;
   outline-offset: 2px;
 }
+/* headings focused by script (room / product titles) are not controls: no ring */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
 
 /* "Memories of the future are fading": a soft glitch on imagined exhibits */
 .future-memory {
@@ -29,17 +33,18 @@
 .sync-bar { width: 0; animation: sync 1.5s cubic-bezier(.6,.1,.3,1) forwards; }
 @keyframes sync { 60% { width: 72%; } 70% { width: 64%; } to { width: 100%; } }
 
-/* HUD frame corners */
+/* HUD frame corners (colour = era accent, set inline as --hud) */
 .hud-corners {
+  --hud: #00f0ff;
   background:
-    linear-gradient(#00f0ff, #00f0ff) top left / 28px 2px no-repeat,
-    linear-gradient(#00f0ff, #00f0ff) top left / 2px 28px no-repeat,
-    linear-gradient(#00f0ff, #00f0ff) top right / 28px 2px no-repeat,
-    linear-gradient(#00f0ff, #00f0ff) top right / 2px 28px no-repeat,
-    linear-gradient(#ff2bd6, #ff2bd6) bottom left / 28px 2px no-repeat,
-    linear-gradient(#ff2bd6, #ff2bd6) bottom left / 2px 28px no-repeat,
-    linear-gradient(#ff2bd6, #ff2bd6) bottom right / 28px 2px no-repeat,
-    linear-gradient(#ff2bd6, #ff2bd6) bottom right / 2px 28px no-repeat;
+    linear-gradient(var(--hud), var(--hud)) top left / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top left / 2px 28px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top right / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top right / 2px 28px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 2px 28px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 2px 28px no-repeat;
   opacity: 0.7;
 }
 .scanlines {
@@ -47,6 +52,90 @@
   mix-blend-mode: overlay;
 }
 
+/* time jump: radial light streaks rushing past */
+.time-warp { background: radial-gradient(circle at center, rgba(5,6,15,.55) 0%, rgba(5,6,15,.92) 70%); }
+.warp-streaks {
+  position: absolute; inset: -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(0,240,255,.0) 0deg 4deg, rgba(0,240,255,.35) 4.5deg, rgba(255,43,214,.0) 5deg 9deg, rgba(255,43,214,.3) 9.5deg, rgba(0,0,0,0) 10deg);
+  -webkit-mask: radial-gradient(circle, transparent 12%, black 60%);
+  mask: radial-gradient(circle, transparent 12%, black 60%);
+  animation: warp 2.2s cubic-bezier(.5,0,.5,1) forwards;
+}
+.warp-reverse { animation-direction: reverse; }
+@keyframes warp {
+  0% { transform: scale(.4) rotate(0deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: scale(2.4) rotate(40deg); opacity: .9; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Sport Lab: high-contrast reading mode (plain black/white/yellow, no glow). */
+.sl-contrast,
+.sl-contrast .sl-card,
+.sl-contrast .sl-chip {
+  background: #000 !important;
+  color: #fff !important;
+  border-color: #fff !important;
+}
+.sl-contrast * {
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.sl-contrast [class*="text-gray"],
+.sl-contrast [class*="text-blue"] {
+  color: #fff !important;
+}
+.sl-contrast a {
+  color: #ffeb3b !important;
+}
+.sl-contrast [aria-pressed="true"],
+.sl-contrast input:checked + .sl-chip {
+  background: #ffeb3b !important;
+  color: #000 !important;
+}
+
+/* Sport Lab: product photos sit on a lit "stage" (white photo backgrounds blend into it) */
+.sl-stage {
+  background: radial-gradient(120% 90% at 50% 12%, #ffffff 0%, #eef2fb 55%, #d5ddef 100%);
+}
+.sl-stage img {
+  mix-blend-mode: multiply;
+  filter: brightness(1.07) contrast(1.06); /* lifts light-grey photo backgrounds to white so they vanish */
+}
+.sl-floor {
+  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.32), transparent);
+}
+.sl-glass {
+  background: rgba(7, 11, 26, 0.86);
+  backdrop-filter: blur(14px);
+}
+.sl-section {
+  scroll-margin-top: 7.5rem;
+}
+.sl-advisor {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#0a1130, #0a1130) padding-box,
+    linear-gradient(135deg, #2f7bff, #9d5cff 55%, #00f0ff) border-box;
+}
+.sl-price {
+  background: #ffd23f;
+  color: #05060f;
+  transform: skew(-6deg);
+}
+.sl-price > * {
+  display: inline-block;
+  transform: skew(6deg);
+}
+.sl-contrast .sl-glass,
+.sl-contrast .sl-advisor {
+  background: #000 !important;
+  border: 2px solid #fff !important;
+}
+.sl-contrast .sl-price {
+  background: #ffeb3b !important;
+  color: #000 !important;
 }

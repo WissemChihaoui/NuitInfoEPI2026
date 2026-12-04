@@ -3,8 +3,9 @@
 // Level 3 "CASSE LE SITE": the bricks are the real elements of this page (title words, text, links) — the site gets demolished, then rebuilt.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EXHIBITS } from "../data/exhibits";
-import { FUTURE_COUNT, memoryStore, useMemory } from "../memory";
-import { useMuseum } from "../state";
+import { FUTURE_COUNT, memoryStore, useMemory } from "../state/memory";
+import { useMuseum } from "../state/MuseumProvider";
+import { earnTokens } from "../state/wallet";
 
 const W = 800;
 const H = 480;
@@ -437,6 +438,7 @@ export default function Breakout() {
       // level cleared?
       if (s.bricks.every((b) => !b.alive)) {
         memoryStore.repair(s.finale ? 25 : 10);
+        earnTokens("arcade", String(uiRef.current.level), t.names[uiRef.current.level]);
         if (s.finale) {
           setSay(t.win);
           endGame("win");

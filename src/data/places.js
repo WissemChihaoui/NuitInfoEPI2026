@@ -12,8 +12,8 @@ export const PLACES = [
     sign: { fr: "MUSÉE 2046", en: "MUSEUM 2046" },
     title: { fr: "La Tour des Réussites", en: "The Tower of Achievements" },
     blurb: {
-      fr: "Les collections permanentes : 40 ans de découvertes, d'inventions et d'aventures humaines (2006 → 2046).",
-      en: "The permanent collections: 40 years of discoveries, inventions and human adventures (2006 → 2046).",
+      fr: "Les collections du musée… et la machine temporelle : la grande porte mène 20 ans plus tard, la porte arrière 20 ans plus tôt.",
+      en: "The museum's collections… and the time machine: the main door leads 20 years later, the back door 20 years earlier.",
     },
     challenge: null,
   },
@@ -46,6 +46,11 @@ export const PLACES = [
       en: "The museum shop: every item gets its own chameleon product page, from socks to a Gravel bike.",
     },
     challenge: { name: "Decathlon — Description Produit Caméléon", short: "Decathlon" },
+    // each product has its own page: /<era>/sport-lab/<item>
+    items: [
+      { id: "chaussettes", fr: "Chaussettes RS 100", en: "RS 100 socks" },
+      { id: "gravel", fr: "Vélo gravel GRVL AF", en: "GRVL AF gravel bike" },
+    ],
   },
   {
     id: "archives",
@@ -95,12 +100,12 @@ export const PLACES = [
 ];
 
 export const byId = Object.fromEntries(PLACES.map((p) => [p.id, p]));
-export const byPath = (path) => PLACES.find((p) => p.path === path.replace(/\/+$/, "")) ?? null;
 
-// ---- street layout ----
+// ---- street layout (identical in every era) ----
 export const STREET = { halfRoad: 7, halfWalk: 11, zStart: 50, zEnd: -34 };
-export const HOLO = { x: 0, z: -24, r: 3.4 }; // roundabout hologram in front of the tower
-export const SPAWN = { x: 0, z: 44, heading: Math.PI }; // entrance of the avenue, looking toward the tower
+export const ROUNDABOUT = { x: 0, z: -24, r: 3.4 }; // in front of the tower (fountain / hologram depending on the era)
+export const SPAWN = { x: 0, z: 44, heading: Math.PI }; // avenue entrance, looking toward the tower
+export const ARRIVAL = { x: 0, z: -30.5, heading: 0 }; // after a time jump: in front of the tower, looking down the avenue
 
 // Decorative buildings filling the street walls (not enterable). style: medina | modern
 export const FILLERS = [
@@ -118,4 +123,32 @@ export const FILLERS = [
 export function facing(place) {
   const rotY = place.rotY ?? 0;
   return { dx: Math.sin(rotY), dz: Math.cos(rotY), rotY };
+}
+
+/**
+ * Doors of a building, given the neighbouring eras.
+ * - every building: one centre door → its room
+ * - the tower: centre door → next era (or its collections in the last era), side "back door" → previous era
+ * `offset` = position along the facade (local x), `action` = { type: "room" } | { type: "era", to }.
+ */
+export function doorsFor(place, { next, prev }) {
+  if (place.id !== "tower") return [{ id: place.id, place, offset: 0, width: 1.9, action: { type: "room" } }];
+  const doors = [
+    next
+      ? { id: "tower-next", place, offset: 0, width: 2.6, action: { type: "era", to: next } }
+      : { id: "tower-room", place, offset: 0, width: 2.6, action: { type: "room" } },
+  ];
+  if (prev) doors.push({ id: "tower-prev", place, offset: -place.size[0] * 0.33, width: 1.6, action: { type: "era", to: prev } });
+  return doors;
+}
+
+/** World position of a door (on the sidewalk, just in front of the facade). */
+export function doorPoint(door, ahead = 1.2) {
+  const { place, offset } = door;
+  const { dx, dz } = facing(place);
+  const half = place.size[2] / 2 + ahead;
+  // local x axis of the building in world space: (cos rotY, -sin rotY)
+  const rx = Math.cos(place.rotY ?? 0);
+  const rz = -Math.sin(place.rotY ?? 0);
+  return { x: place.position[0] + dx * half + rx * offset, z: place.position[2] + dz * half + rz * offset };
 }
